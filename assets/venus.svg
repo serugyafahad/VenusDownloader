@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+<linearGradient id="v" x2="0%" y2="100%"><stop stop-color="#38BDF8"/><stop offset=".46" stop-color="#67E8F9"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+<radialGradient id="planet" cx="36%" cy="26%" r="82%"><stop stop-color="#281662"/><stop offset="1" stop-color="#0B1020"/></radialGradient>
+</defs>
+<g fill="none" stroke="#38BDF8" stroke-width="9" transform="rotate(-22 256 256)"><ellipse cx="256" cy="256" rx="260" ry="63"/></g>
+<circle cx="256" cy="256" r="193" fill="url(#planet)" stroke="#5540a4" stroke-width="3"/>
+<path fill="url(#v)" d="M128 138H201L256 275L311 138H384L283 354H305L256 416L207 354H229Z"/>
+<path transform="rotate(-22 256 256)" d="M-4 256A260 63 0 0 0 516 256" stroke="#38BDF8" stroke-width="9" fill="none"/>
+</svg>

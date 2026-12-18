@@ -1,0 +1,38 @@
+{
+  "adapters.py": {
+    "allowed": [
+      "b24e98df77cf76b4f2ce1363084d4a11524e9297f574f0da3845abad5cf19c21"
+    ],
+    "new": "1fcc5a18ea0504552d42dcdbfc546395e6ae9e90ab2e0ffc11c9ed2fb3d7f466"
+  },
+  "guard.py": {
+    "allowed": [
+      "1b72b781f46c06e13bb4ff54e71579572e0878bcc5d746d8c153fff91708af25"
+    ],
+    "new": "f6d1c1fcb2edc597b64fbbeaade80d1c2f3f1e6fdade0c6130f1e0db3c776f3f"
+  },
+  "streams.py": {
+    "allowed": [
+      "462c7ed840463185a47793008b927bd68c72a23ba92e4739966f81df2e2d7696"
+    ],
+    "new": "a196d7e2b488649c5174864132f38007d1e3533886428a1258834facf0deb2c4"
+  },
+  "manager.py": {
+    "allowed": [
+      "86ab7a1cc813e89a0f409884fd7a27a0f311ce111a07e80ac909083524e3db88"
+    ],
+    "new": "ef62f0d98a94d24cf71ffa5aad99c5fd9c00fdae4d2a18762575486ebc7f186a"
+  },
+  "ui.py": {
+    "allowed": [
+      "00e882084f57e533e376b2df4a1b52a9170b4a8ddc0ba0f2efdb3f0fe06a6662"
+    ],
+    "new": "2cd4fa783c7ab93b56fba9a7b71a23c5748b19e60773591e5be380ab8af7d255"
+  },
+  "processing.py": {
+    "allowed": [
+      "102d3c9eeedb109514c3ff948ec6a9c2f61cd0b2bb033d05cbec6e0fa93bd7e2"
+    ],
+    "new": "9d05ddaddf48e45b26a092f991ba1e8d0c2466cfcc35c2dc39eaf87f83746df3"
+  }
+}

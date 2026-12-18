@@ -1,0 +1,89 @@
+test_converter (test_app.Tests.test_converter) ... ok
+test_guard (test_app.Tests.test_guard) ... ok
+test_integrity (test_app.Tests.test_integrity) ... ok
+test_media (test_app.Tests.test_media) ... ok
+test_names (test_app.Tests.test_names) ... ok
+test_partial (test_app.Tests.test_partial) ... ok
+test_private (test_app.Tests.test_private) ... ok
+test_queue (test_app.Tests.test_queue) ... ok
+test_resume (test_app.Tests.test_resume) ... ok
+test_static (test_app.Tests.test_static) ... ok
+test_transfer (test_app.Tests.test_transfer) ... ok
+test_ui (test_app.Tests.test_ui) ... ERROR
+test_bad_destination (test_more.EdgeTests.test_bad_destination) ... ok
+test_live_finish (test_more.EdgeTests.test_live_finish) ... ok
+test_widgets (test_more.EdgeTests.test_widgets) ... ERROR
+test_direct_range_refusal_preserves_bytes (test_recovery_stage.RecoveryTests.test_direct_range_refusal_preserves_bytes) ... ok
+test_fragment_recovery_and_completed_track (test_recovery_stage.RecoveryTests.test_fragment_recovery_and_completed_track) ... ok
+test_http_track_resume (test_recovery_stage.RecoveryTests.test_http_track_resume) ... ok
+test_case_insensitive_headers (test_stage2.Stage2.test_case_insensitive_headers) ... ok
+test_closed_manager_cannot_tick (test_stage2.Stage2.test_closed_manager_cannot_tick) ... ok
+test_processing_stop_terminates_child (test_stage2.Stage2.test_processing_stop_terminates_child) ... ok
+test_public_post_normalization (test_stage2.Stage2.test_public_post_normalization) ... ok
+test_refusal_stops_after_one_refresh (test_stage2.Stage2.test_refusal_stops_after_one_refresh) ... ok
+test_blocked (test_streams.MediaTests.test_blocked) ... ok
+test_end_to_end (test_streams.MediaTests.test_end_to_end) ... ok
+test_links (test_streams.MediaTests.test_links) ... ok
+test_range (test_streams.MediaTests.test_range) ... ok
+test_direct_without_extractor (test_upgrade.UpgradeTests.test_direct_without_extractor) ... ok
+test_invalid_range (test_upgrade.UpgradeTests.test_invalid_range) ... ok
+test_post_redirect_switches_to_get (test_upgrade.UpgradeTests.test_post_redirect_switches_to_get) ... ok
+test_recover_active_job (test_upgrade.UpgradeTests.test_recover_active_job) ... ok
+test_redirect_without_location (test_upgrade.UpgradeTests.test_redirect_without_location) ... ok
+test_corrupt (test_venus.VenusTests.test_corrupt) ... ok
+test_diagnostics (test_venus.VenusTests.test_diagnostics) ... ok
+test_frame (test_venus.VenusTests.test_frame) ... ok
+test_gui_launch (test_venus.VenusTests.test_gui_launch) ... Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from PySide6.QtCore import QTimer
+ModuleNotFoundError: No module named 'PySide6'
+ERROR
+test_metadata (test_venus.VenusTests.test_metadata) ... ok
+test_migration (test_venus.VenusTests.test_migration) ... ok
+test_missing_dependency (test_venus.VenusTests.test_missing_dependency) ... ok
+test_redact (test_venus.VenusTests.test_redact) ... ok
+test_web_media (test_venus.VenusTests.test_web_media) ... ok
+
+======================================================================
+ERROR: test_ui (test_app.Tests.test_ui)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/venus2/Source/test_app.py", line 270, in test_ui
+    from ui import QApplication, Window
+  File "/tmp/venus2/Source/ui.py", line 5, in <module>
+    from PySide6.QtWidgets import *
+ModuleNotFoundError: No module named 'PySide6'
+
+======================================================================
+ERROR: test_widgets (test_more.EdgeTests.test_widgets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/venus2/Source/test_more.py", line 10, in test_widgets
+    from ui import Window, QApplication
+  File "/tmp/venus2/Source/ui.py", line 5, in <module>
+    from PySide6.QtWidgets import *
+ModuleNotFoundError: No module named 'PySide6'
+
+======================================================================
+ERROR: test_gui_launch (test_venus.VenusTests.test_gui_launch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/venus2/Source/test_venus.py", line 98, in test_gui_launch
+    subprocess.run(
+    ~~~~~~~~~~~~~~^
+        [sys.executable, "-c", script, str(self.root)],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        timeout=25,
+        ^^^^^^^^^^^
+    )
+    ^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/opt/pyvenv/bin/python', '-c', "from PySide6.QtCore import QTimer\nimport app,sys\nfrom pathlib import Path\napp.ROOT=Path(sys.argv[1])\nfrom welcome import Welcome\nfrom ui import Window\ncalls=[]\nfor cls in (Welcome,Window):\n def show(w,cls=cls,orig=cls.show):\n  calls.append(cls.__name__);orig(w)\n  if cls is Window:QTimer.singleShot(150,w.close)\n cls.show=show\napp.start()\nassert calls==['Welcome','Window'],calls\n", '/tmp/tmp1bn2gavx/Venus • Δ 资料']' returned non-zero exit status 1.
+
+----------------------------------------------------------------------
+Ran 41 tests in 8.188s
+
+FAILED (errors=3)

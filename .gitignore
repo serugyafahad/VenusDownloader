@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+runtime/
+.venv/
+portable/
+*.bak
+*.log
+*.db
+*.db-wal
+*.db-shm
+runtime.zip
+shared.zip
+deno.tgz
+Venus-Portable.zip

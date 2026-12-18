@@ -1,0 +1,11 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/runtime/python.exe",
+  "files.exclude": {
+    "**/__pycache__": true
+  },
+  "search.exclude": {
+    "runtime/**": true,
+    "**/__pycache__": true
+  },
+  "python-envs.defaultEnvManager": "ms-python.python:system"
+}
