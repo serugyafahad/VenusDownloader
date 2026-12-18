@@ -252,10 +252,10 @@ def media(url, cfg):
             info = y.extract_info(url, download=False)
         except Exception as error:
             messages = getattr(getattr(y, "_venus_logger", None), "messages", [])
-            details = "\\n".join(messages[-5:])
+            details = "\n".join(messages[-5:])
             if details:
                 raise ValueError(
-                    str(error)[:700] + "\\nExtractor diagnostics:\\n" + details
+                    str(error)[:700] + "\nExtractor diagnostics:\n" + details
                 ) from error
             raise
         if not info:
@@ -514,7 +514,7 @@ def analyze(url, cfg):
                 return rows
         except Exception as error:
             extraction_error = re.sub(
-                r"https?://\\S+", "[link]", str(error)
+                r"https?://\S+", "[link]", str(error)
             )[:1000]
 
     try:
@@ -524,7 +524,7 @@ def analyze(url, cfg):
     except Exception as error:
         if not extraction_error:
             extraction_error = re.sub(
-                r"https?://\\S+", "[link]", str(error)
+                r"https?://\S+", "[link]", str(error)
             )[:1000]
 
     message = "No downloadable public media or direct files were found."
@@ -550,6 +550,6 @@ def analyze(url, cfg):
         message = "Protected media cannot be saved."
 
     raise ValueError(
-        message + ("\\nExtractor details: " + extraction_error
+        message + ("\nExtractor details: " + extraction_error
                    if extraction_error else "")
     )
