@@ -1,6 +1,6 @@
 # Venus 0.3.0 — current implementation and acceptance status
 
-This report describes the code currently committed to main. It does not assume that requested future work has already been implemented.
+This report describes the 0.3.0 baseline and the current repair branch separately. Features on the repair branch are not treated as merged or release-verified until CI and Windows acceptance pass.
 
 ## Version truth
 
@@ -11,10 +11,10 @@ The current source labels the application **0.3.0** in the UI, diagnostics outpu
 | Area | Present in current source | Verification / remaining work |
 |---|---|---|
 | Desktop shell and branding | PySide6 app, Venus assets, welcome screen, single-instance lock, Arial base font | Offscreen GUI tests were blocked in the recorded Linux run because PySide6 was unavailable. Native Windows acceptance pending. |
-| Home YouTube discovery | Five topic chips; YouTube search via yt-dlp; thumbnail retrieval; per-card download and context actions | Fixed query requests up to 12 results. Not infinite. No append pagination or continuation token. |
-| Feed refresh | Refresh action and five-minute due timer while Home is active and online | No one-minute default, no RSS/API discovery source, no freshness guarantee. Failure retains current cards and reports unavailable. |
+| Home YouTube discovery | Five topic chips; YouTube search via yt-dlp; thumbnail retrieval; per-card download and context actions | Repair branch adds scroll-triggered 12-result pages and duplicate suppression. Provider-side pagination limits still apply; no unlimited continuation-token guarantee. |
+| Feed refresh | Refresh action and five-minute due timer while Home is active and online | Repair branch appends pages and preserves existing cards on errors. No one-minute default, RSS/API discovery source or freshness guarantee. |
 | Search | Search field reruns a YouTube query from Home | No distinct Search Results page, no paginated result stream, no advanced filters or guaranteed upload-date sort. |
-| Download URL analysis | yt-dlp / EJS / Deno extraction plus direct URL and static-page resource handling | Metadata does not prove the media server will deliver a file. Site-by-site live verification remains pending. |
+| Download URL analysis | Repair branch tries the installed yt-dlp extractor registry before static-page fallback, restores yt-dlp's default JavaScript runtime behavior when no bundled Deno path is found, and retains extractor warning/error details | Metadata does not prove the media server will deliver a file. Site-by-site live verification remains pending. |
 | Website routes | Routing includes YouTube, Facebook, Instagram, TikTok, X/Twitter, Reddit, Vimeo, Dailymotion, Pinterest, SoundCloud, Telegram public links, Internet Archive, Google Drive and Dropbox | These are implemented route targets, not a verified compatibility certification. HTTP 403, rate limits, expired URLs and provider changes remain possible. |
 | Transfer queue | Persistent queue states, progress, pause/cancel controls and local history | Direct HTTP resume requires valid byte ranges and a matching validator. Extracted tracks may restart on retry. Some processing cancellation is delayed until a safe boundary. |
 | Recovery | Range validation, checkpoints / completed-track reuse and refusal of unsafe full restarts are recorded in the recovery-stage implementation | Changed stream representations are stopped conservatively. Live resume and automatic adoption of legacy partials are not supported. Test real interruptions on Windows. |
@@ -37,7 +37,7 @@ The current ui.py implementation:
 
 Therefore, the following user-requested items are **pending**, not complete:
 
-- Infinite Home feed and progressive pagination.
+- Provider-native continuation-token pagination and an unlimited Home feed. The repair branch uses bounded yt-dlp search pages and is still subject to provider result caps.
 - Infinite search results and a separate search page.
 - True Recently uploaded sorting using publication timestamps.
 - More categories and genuine category-specific provider filters.
@@ -48,11 +48,12 @@ Therefore, the following user-requested items are **pending**, not complete:
 
 ## Website compatibility status
 
-The adapter has routes for several public services, but the release audit does not certify end-to-end delivery for those services. The audit records:
+The adapter now attempts the full installed yt-dlp extractor registry for public media pages, rather than treating the curated SITES list as the complete set. It then falls back to direct URLs and static-page links. The release audit does not certify end-to-end delivery for every extractor. The audit records:
 
 - Direct media files tested against local HTTP fixtures.
 - HLS / DASH and paired-track merging tested with controlled local fixtures.
 - YouTube replay metadata successfully extracted in the audit environment, but a sample media request received HTTP 403 from that environment's gateway.
+- The repair branch removes an explicit empty JavaScript-runtime override, allows yt-dlp's EJS GitHub fallback component, and surfaces extractor warnings/errors instead of discarding them. Live YouTube verification is still required.
 - Facebook, Instagram, TikTok, X/Twitter, Reddit, Vimeo, Dailymotion, SoundCloud, Pinterest and other listed routes were not certified by successful live download tests.
 - Authentication-required, private, DRM-protected, paywalled and encrypted sources are unsupported.
 
@@ -73,14 +74,15 @@ Earlier stage-specific test records are retained under [previous-stages](previou
 
 ## Required acceptance gates
 
-1. **Windows baseline:** run setup, launch, shutdown and the full test suite on the target Windows x64 environment.
-2. **Feed correctness:** implement and test pagination, deduplication, actual upload-date ordering, cache provenance and search/Home navigation restoration.
-3. **Site verification:** run permitted end-to-end video and audio downloads per provider; record metadata, transfer, merge and resume outcomes separately.
-4. **Recovery:** test interruption at different file sizes, changed signed URLs, validator mismatch, range refusal, completed-track reuse and crash recovery.
-5. **Packaging:** run a clean Windows build, install, launch, upgrade and uninstall; verify that user data is preserved and hashes match.
-6. **Security:** audit network redirects, private-address blocking, logs and persistent signed URLs; keep the limitations of content filtering explicit.
-7. **Performance:** measure UI responsiveness, memory use and thumbnail loading during long browsing and queue sessions on the target 8 GB machine.
-8. **Other platforms:** only begin Android / web implementation after the Windows acceptance gates are satisfied.
+1. **Repair-branch CI:** confirm the new Python compile and site-compatibility regression workflow passes.
+2. **Windows baseline:** run setup, launch, shutdown and the full test suite on the target Windows x64 environment.
+3. **Feed correctness:** implement and test pagination, deduplication, actual upload-date ordering, cache provenance and search/Home navigation restoration.
+4. **Site verification:** run permitted end-to-end video and audio downloads per provider; record metadata, transfer, merge and resume outcomes separately.
+5. **Recovery:** test interruption at different file sizes, changed signed URLs, validator mismatch, range refusal, completed-track reuse and crash recovery.
+6. **Packaging:** run a clean Windows build, install, launch, upgrade and uninstall; verify that user data is preserved and hashes match.
+7. **Security:** audit network redirects, private-address blocking, logs and persistent signed URLs; keep the limitations of content filtering explicit.
+8. **Performance:** measure UI responsiveness, memory use and thumbnail loading during long browsing and queue sessions on the target 8 GB machine.
+9. **Other platforms:** only begin Android / web implementation after the Windows acceptance gates are satisfied.
 
 ## Historical documentation policy
 
