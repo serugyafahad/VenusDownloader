@@ -428,7 +428,11 @@ class Window(QMainWindow):
             self.refresh_feed(reset=False)
 
     def refresh_feed(self, reset=True):
-        if self.page != 0 or self.feed_loading:
+        if self.page != 0:
+            return
+        if self.feed_loading:
+            if reset:
+                self.feed_pending_reset = True
             return
         topic = self.feed_category.currentText()
         queries = {
@@ -465,6 +469,14 @@ class Window(QMainWindow):
         page = self.feed_page
         page_size = self.feed_page_size
         generation = self.feed_generation
+        if page * page_size >= 1000:
+            self.feed_loading = False
+            self.feed_end = True
+            self.feed_refresh.setEnabled(True)
+            self.feed_status.setText(
+                f"{len(self.feed_seen)} videos · Provider search limit reached"
+            )
+            return
 
         def task():
             from guard import EXPLICIT
@@ -617,6 +629,10 @@ class Window(QMainWindow):
                     f"{len(self.feed_seen)} videos · Scroll for more · "
                     "Refreshes every 5 min"
                 )
+            if self.feed_pending_reset:
+                self.feed_pending_reset = False
+                QTimer.singleShot(0, lambda: self.refresh_feed(reset=True))
+                return
             if received and not added and not self.feed_end:
                 QTimer.singleShot(0, lambda: self.feed_scroll(
                     self.stack.widget(0).verticalScrollBar().value()
@@ -633,6 +649,9 @@ class Window(QMainWindow):
                 + (" · Existing results retained" if self.feed_cards else "")
             )
             self.say("YouTube feed failed. " + str(error))
+            if self.feed_pending_reset:
+                self.feed_pending_reset = False
+                QTimer.singleShot(0, lambda: self.refresh_feed(reset=True))
 
         self.async_call(task, finish, failed)
 
@@ -948,6 +967,7 @@ class Window(QMainWindow):
         self.feed_seen = set()
         self.feed_end = False
         self.feed_query_key = ""
+        self.feed_pending_reset = False
         self.feed_category = combo(["For you", "Music", "Sports", "Education", "Technology"])
         self.feed_category.hide()
         self.feed_query = line("Search YouTube")
