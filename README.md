@@ -1,43 +1,134 @@
-# Venus 0.3 · Windows x64 preview
+# Venus 0.3.0 — Windows x64 desktop preview
 
-Beyond the noise. Straight to your media.
+> Beyond the noise. Straight to your media.
 
-## Install
+Venus is a Windows-first desktop media downloader built with Python, PySide6, yt-dlp, FFmpeg and a local SQLite store. It analyzes authorized public media URLs, offers available formats, manages transfers, and provides local media tools. The current source, UI, diagnostics and installer metadata identify this repository build as **0.3.0**.
 
-Close earlier instances, including any tray icon. Run Venus-Setup.exe from a writable local folder. It installs under your Windows profile, checks the installation, and creates Start menu and desktop shortcuts after the checks succeed. No separate Python, JavaScript runtime or FFmpeg installation is required. This preview is unsigned. Verify your download using the supplied SHA-256 list. Keep Windows protection enabled.
+**Project status:** preview / development snapshot. This repository is not yet a verified production release. See [Current project status](docs/CURRENT-STATUS.md) and the [project timeline](docs/PROJECT-TIMELINE.md).
 
-For the portable version use Extract All into a new, short local path, then run Venus.exe inside the Venus directory. Keep the launcher with its entire folder. It starts a private Python runtime. A standalone copy of the small launcher cannot run by itself. The installed version requires no ZIP extraction.
+## What is in this repository
 
-## First use
+- PySide6 desktop application with Venus branding, welcome screen and light/dark theme support.
+- URL analysis using yt-dlp, yt-dlp-ejs and Deno where available.
+- Direct public media URL handling and static-page resource discovery.
+- Video, audio, MP3, extras and file format selection where the source exposes them.
+- Persistent queue, active transfers, completed history and local media management.
+- Direct HTTP resume when the server provides valid byte-range responses and a matching validator.
+- FFmpeg/FFprobe-based conversion, merging, frame extraction and media verification.
+- Local SQLite settings, job history and migration support.
+- Diagnostics, runtime integrity checks, public-address and redirect validation.
+- Windows portable and installer build scripts, plus VS Code development tasks.
 
-1. Paste or drag an authorized public URL. Analysis contacts its site and media hosts. Wait for actual format choices before starting. A listing alone does not prove the media server will deliver the file.
-2. Choose Video, Audio, MP3 or Extras where offered. Select a row for source quality. Original keeps source streams, merging paired tracks when needed. Other output formats use FFmpeg. Lossless output cannot restore detail lost in the source. Extras can include thumbnails and captions.
-3. Click Destination to choose a local folder. The default is Downloads/Venus organized by category. Advanced contains a start delay, optional SHA-256 of the final output and bitrate for applicable formats. Cover and title embedding is available for selected MP3, MP4 and M4A tracks with artwork. Check source and destination when converting.
-4. Click Download. For combined, unencrypted live HLS, select Record and then Finish on the active transfer. Cancel discards the staged file. Live recording is experimental. For playlists, select an entry or queue first-listed native qualities for up to 20 eligible items. Batch accepts at most 50 direct HTTPS file links.
-5. Under Completed select a file or right-click for actions. Forget removes the record. Delete removes the file after confirmation. Only selected media and document types can be opened directly. Never run a file you do not trust.
+The app is designed for public, authorized media. It does not bypass DRM, paywalls, private sessions, login requirements or provider access controls.
 
-Select the logo to collapse or expand navigation. Ctrl+L focuses the URL, Ctrl+B opens batch, Ctrl+D invokes the enabled download action, Ctrl+, opens Settings, and Alt+Left goes back. Disable the welcome screen in Settings. Lightweight mode limits transfers to one and disables previews.
+## Current Home feed: important limitation
 
-## Offline tools
+The Home page includes a YouTube discovery panel, but it is **not an infinite feed** in this repository snapshot:
 
-Choose a local media file in Media tools. Enter start and length in seconds. Zero length uses the rest of the input. Higher video CRF generally reduces file size. Select an optional audio or subtitle track for compatible video output. Use Save frame for JPEG, Verify SHA-256 for integrity, or Convert to write a new file. Use a fresh output name. Failed conversions can leave an incomplete file. Inspect source media before opening it.
+- It requests up to **12** YouTube search results per refresh.
+- The available category chips are **For you, Music, Sports, Education and Technology**.
+- The category labels map to fixed search phrases in the current source.
+- The search field reruns the YouTube search query from Home; there is no separate paginated Search Results view.
+- Automatic refresh is scheduled at **five-minute** intervals while Home is active and the network is available.
+- A successful refresh rebuilds the current grid; it does not append pages.
+- A failed refresh leaves the existing cards visible and displays an unavailable message.
 
-## Troubleshooting
+The current code does **not** implement unlimited Home discovery, infinite scrolling, provider continuation tokens, a dedicated Recently uploaded ordering mode, a one-minute refresh default, or an RSS / YouTube Data API discovery backend. These remain planned work and must not be described as completed. See [Current project status](docs/CURRENT-STATUS.md).
 
-Diagnostics tests the extractor locally, creates and inspects a test tone, verifies installed files, and can restore matching runtime files from this release's ZIP. Close other instances first. Files locked by Windows may require a reinstall. A repair saves an adjacent .bak for replaced files. Check extractor version contacts PyPI only on request. No unattended code updates are made.
+## Download workflow
 
-If setup fails, open %LOCALAPPDATA%\Venus in File Explorer. Review verification.log, launcher.log, startup.log and recovery.log when present. A missing log can mean the runtime could not start. Use the official download you verified, a local folder with free space, and a supported 64-bit Windows installation. Do not disable antivirus. If the program cannot open, reinstall from the verified installer.
+1. Paste or drag an authorized public media URL into the URL field, or use Batch for eligible direct HTTPS links.
+2. Select **Analyze** and wait for actual format choices. Metadata extraction alone does not guarantee that the media host will deliver the file.
+3. Choose Video, Audio, MP3, Extras or Files where applicable. **Original** preserves source streams; other output formats use FFmpeg.
+4. Choose a destination and optional advanced settings.
+5. Start the download. Monitor it in Active downloads, Queue, My files or History.
+6. Use the completed-item context menu for supported file actions.
 
-A site may deny a signed link, impose rate limits or require authentication. Reanalyze once if a link expired. Protected content, credentials, DRM, paywalls and private sessions are outside scope. Some sites and networks block automated requests. The app does not bypass those restrictions.
+Additional limits and behavior:
 
-## Privacy and limits
+- Playlist selection / queueing is bounded to 20 eligible items.
+- Batch accepts up to 50 direct HTTPS file links.
+- The default source limit is 4 GiB per track; it can be changed in Settings.
+- Direct HTTP resume requires valid range responses and a matching validator.
+- Extracted tracks can restart on retry. Do not assume every website or segmented format can resume.
+- Live HLS recording is experimental and limited to supported unencrypted streams.
+- Merging needs temporary space for source tracks and the output file.
 
-No accounts, ad pages or analytics. Clipboard analysis is off by default. When enabled, copied URLs are sent to their sources for analysis. Network previews are enabled and blurred by default, and can be disabled. Filtering is a small starter list and URL rules. It cannot recognize every explicit or unsafe file. The app uses public network addresses, verifies TLS, ignores proxy environment settings and rejects private destinations. Prefer HTTPS. An optional trusted local scanner receives a staged file path and must exit zero on success. Never configure an unknown scanner.
+## Website compatibility
 
-The queue and settings use a local SQLite database in your profile. Pending entries may include unencrypted signed URLs. Completed and cancelled jobs drop source URLs and headers. Settings and completed or cancelled records are imported once from the preceding desktop app if readable. The old database remains untouched. Pending tasks and external scanner paths are not migrated. Uninstall leaves your data and downloads in place.
+The extractor routing includes YouTube, Facebook, Instagram, TikTok, X/Twitter, Reddit, Vimeo, Dailymotion, Pinterest, SoundCloud, Telegram public links, Internet Archive, Google Drive and Dropbox, alongside direct public media URLs.
 
-The default source limit is 4 GiB per track. Increase it under Settings if appropriate. Merging needs space for both inputs and the result. Resumable direct downloads require valid server range responses and a matching validator. Extracted tracks restart on retry. Some conversion steps must finish before cancellation takes effect. Encrypted or byte-range HLS, private media and some segmented variants are unsupported. The desktop preview has no server component.
+**This is a list of implemented routing targets, not a certification that every site currently downloads successfully.** Live delivery depends on the site, media host, network, account state, URL expiry, rate limits and extractor support. The project audit records a YouTube sample whose metadata could be read but whose media request received HTTP 403 from the test environment gateway. Site-by-site end-to-end verification remains outstanding.
+
+Authentication-required content, private accounts, DRM, paywalls, encrypted streams and access-control bypass are outside scope. Some HLS/DASH variants and site-specific media representations are unsupported.
+
+## Install and run
+
+### Existing Windows installation
+
+Run the supplied Venus installer from a writable local folder. The installer is unsigned. Verify the release checksum if one is supplied, keep Windows security enabled, and do not run files from an untrusted source.
+
+### Portable build
+
+Extract the complete portable archive into a new, short local folder. Run Venus.exe inside the extracted Venus directory and keep the launcher with the rest of that folder. The launcher depends on the bundled runtime and cannot be copied out on its own.
+
+### Development workspace
+
+See [START-HERE.md](START-HERE.md) for the VS Code and PowerShell workflow. In brief:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Setup-Dev.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Run-Dev.ps1
+```
+
+The development setup verifies the runtime manifest and can restore missing matching runtime files from the existing Venus installation. It does not download or substitute arbitrary binaries. Keep the installed application closed while running the development copy because both use the same per-user data and lock.
+
+## Tests and verification
+
+The committed consolidated test log records **41 tests: 38 passed and 3 errored**. The three errors are GUI tests that could not import PySide6 in the Linux test environment (test_ui, test_widgets and test_gui_launch). This is not a clean all-green test run.
+
+The recorded tests cover local HTTP transfers, range handling, stream processing, queue recovery, URL guards, media conversion, database migration and diagnostics. They do not certify every third-party website or Windows behavior.
+
+Not yet verified on a native Windows machine:
+
+- Development setup and run scripts.
+- Full GUI behavior, DPI and accessibility.
+- Installer launch, upgrade, uninstall and clean-machine behavior.
+- Final portable package and installer.
+- Real site-by-site downloads and long-running resume.
+- Windows shutdown and recovery under actual interruptions.
+
+Run the current suite with:
+
+```powershell
+.\Test-Dev.ps1
+```
+
+See [docs/Consolidated-test-results.txt](docs/Consolidated-test-results.txt) for the exact recorded output.
+
+## Security and privacy
+
+- Venus has no in-app ad pages, registration or analytics.
+- Website shortcut buttons open third-party sites externally; those sites may show their own advertising.
+- Clipboard analysis is off by default.
+- Preview thumbnails are privacy-blurred by default when the preview setting is enabled; preview and content filtering are separate controls.
+- Filtering uses a small starter list and URL rules. It is not a complete adult-content or malware detector.
+- Network requests validate public destinations and redirects, use TLS verification, and ignore proxy environment settings.
+- Pending queue entries can contain signed URLs locally until completion or cancellation. Completed and cancelled jobs drop source URLs and headers.
+- The local database and downloads are kept in the user's profile and are not removed by uninstall.
+
+Never download or open content unless you have the right to access it. Never run an unknown downloaded file.
 
 ## Components
 
-CPython 3.13.17, Qt for Python 6.12.1, yt-dlp 2026.12.12, EJS 0.9.0, Deno 2.9.9, FFmpeg and FFprobe from the BtbN win64 GPL shared build. CPython and wheel licenses are under runtime. Qt and Shiboken are dynamically linked and replaceable under applicable LGPLv3 terms. Modification and reverse engineering for debugging library modifications are permitted. See GPL-3, LGPL-3 and DENO-LICENSE.txt. Source locations include https://download.qt.io/archive/qt/6.12/6.12.1/ , https://code.qt.io/cgit/pyside/pyside-setup.git/ , https://github.com/BtbN/FFmpeg-Builds , https://ffmpeg.org/ and https://github.com/denoland/deno/tree/v2.9.9 . Review corresponding source obligations before redistribution.
+The committed requirements pin the Python application dependencies, including PySide6-Essentials 6.12.1, yt-dlp 2026.12.12, yt-dlp-ejs 0.9.0, Beautiful Soup 4.15.0 and Pillow 13.0.0. The packaged runtime manifest records the bundled files and hashes. The release audit documents CPython 3.13.17, Deno 2.9.9 and the FFmpeg/FFprobe build.
+
+Qt and Shiboken are dynamically linked and subject to their applicable LGPL terms. See [GPL-3](GPL-3), [LGPL-3](LGPL-3), [DENO-LICENSE.txt](DENO-LICENSE.txt) and the upstream source references in the historical release audit.
+
+## Project documentation
+
+- [START-HERE.md](START-HERE.md) — development setup and daily workflow.
+- [CHANGELOG.md](CHANGELOG.md) — chronological feature and maintenance history.
+- [docs/PROJECT-TIMELINE.md](docs/PROJECT-TIMELINE.md) — stages reconstructed from repository records.
+- [docs/CURRENT-STATUS.md](docs/CURRENT-STATUS.md) — verified, unverified and pending functionality.
+- [docs/previous-stages/](docs/previous-stages/) — preserved historical stage reports and test logs.
