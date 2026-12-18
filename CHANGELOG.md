@@ -2,6 +2,14 @@
 
 This changelog reconstructs the documented development sequence from the reports committed under docs/previous-stages/, the current source and the consolidated test log. The repository currently has one import commit, so these entries are **project phases**, not individual Git commit dates.
 
+## Compatibility repair branch — pending verification
+
+- Added yt-dlp extractor-first routing for public media pages, with direct-file and static-page fallback.
+- Restored yt-dlp's default JavaScript runtime selection when Venus has no explicit bundled Deno path; enabled the official EJS GitHub fallback component.
+- Captured yt-dlp warnings/errors and retained actionable extraction details in failures.
+- Added scroll-triggered 12-result Home feed pages, duplicate suppression and append-in-place rendering.
+- Added focused compatibility regression tests and a GitHub Actions compile/test workflow. CI and Windows end-to-end results must pass before merging or calling the repair complete.
+
 ## Current repository snapshot — Venus 0.3.0
 
 - Consolidated Windows-first PySide6 application source, assets, runtime manifest, diagnostics, tests, PowerShell scripts and VS Code tasks.

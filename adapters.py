@@ -204,43 +204,60 @@ def engine(cfg):
             return super().build_request_director([PublicRH])
 
     class Log:
+        def __init__(self):
+            self.messages = []
+
         def debug(self, msg):
             pass
 
         def warning(self, msg):
-            pass
+            self.messages.append("WARNING: " + str(msg)[:500])
 
         def error(self, msg):
-            pass
+            self.messages.append("ERROR: " + str(msg)[:500])
 
     from diagnostics import tool
 
     deno = tool("deno")
-    return Public(
-        dict(
-            quiet=True,
-            logger=Log(),
-            cachedir=False,
-            proxy="",
-            noplaylist=True,
-            playlistend=20,
-            ignoreerrors=False,
-            socket_timeout=22,
-            js_runtimes={"deno": {"path": deno}} if deno else {},
-            remote_components=set(),
-            extractor_retries=1,
-            skip_download=True,
-            check_formats=False,
-            fixup="never",
-            compat_opts={"no-certifi"},
-            allow_unplayable_formats=False,
-        )
+    logger = Log()
+    options = dict(
+        quiet=True,
+        logger=logger,
+        cachedir=False,
+        proxy="",
+        noplaylist=True,
+        playlistend=20,
+        ignoreerrors=False,
+        socket_timeout=22,
+        remote_components={"ejs:github"},
+        extractor_retries=2,
+        skip_download=True,
+        check_formats=False,
+        fixup="never",
+        compat_opts={"no-certifi"},
+        allow_unplayable_formats=False,
     )
+    # Do not pass an empty js_runtimes mapping: yt-dlp's built-in Deno
+    # default is useful when Venus has not bundled a private runtime path.
+    if deno:
+        options["js_runtimes"] = {"deno": {"path": deno}}
+    ydl = Public(options)
+    ydl._venus_logger = logger
+    return ydl
 
 
 def media(url, cfg):
     with engine(cfg) as y:
-        info = y.extract_info(url, download=False)
+        try:
+            info = y.extract_info(url, download=False)
+        except Exception as error:
+            messages = getattr(getattr(y, "_venus_logger", None), "messages", [])
+            details = "\n".join(messages[-5:])
+            if details:
+                raise ValueError(
+                    str(error)[:700] + "\nExtractor diagnostics:\n" + details
+                ) from error
+            raise
         if not info:
             return []
         rows = []
@@ -474,8 +491,10 @@ def analyze(url, cfg):
     url = normalize(url)
     h = validate(url, cfg)
     path = urlsplit(url).path
-    if group(path) != "Other" and not matches(h, ["youtube.com", "youtu.be"]):
+    is_media_file = group(path) != "Other" or ext(path) in ("m3u8", "mpd")
+    if is_media_file and not matches(h, ["youtube.com", "youtu.be"]):
         return direct(url, cfg)
+
     known = matches(h, SITES) or ext(path) in ("m3u8", "mpd")
     if not known and group(path) == "Other":
         from yt_dlp.extractor import gen_extractor_classes
@@ -483,54 +502,54 @@ def analyze(url, cfg):
             cls.ie_key() != "Generic" and cls.suitable(url)
             for cls in gen_extractor_classes()
         )
-    if not known:
+
+    # Try site-specific and generic yt-dlp extractors before falling back to
+    # static HTML links. This makes the full installed extractor registry
+    # available instead of limiting discovery to Venus' curated site list.
+    extraction_error = ""
+    if known or group(path) == "Other":
         try:
-            files = direct(url, cfg)
-            if any(
-                r["label"] == "Original" or group(r["name"]) != "Images" for r in files
-            ):
-                return files
-        except ValueError as e:
-            if "No public resources" not in str(e):
-                raise
-            files = []
-        if not files or group(path) == "Other":
-            try:
-                return media(url, cfg) or files or direct(url, cfg)
-            except Exception:
-                if files:
-                    return files
-                raise ValueError(
-                    "No downloadable media or static file links were found."
-                )
-        return files
-    err = ""
+            rows = media(url, cfg)
+            if rows:
+                return rows
+        except Exception as error:
+            extraction_error = re.sub(
+                r"https?://\S+", "[link]", str(error)
+            )[:1000]
+
     try:
-        rows = media(url, cfg)
-        if rows:
-            return rows
-    except Exception as e:
-        err = re.sub(r"https?://\S+", "[link]", str(e))[:800]
-    if (
-        not matches(h, ["youtube.com", "youtu.be", "youtube-nocookie.com"])
-        and ext(path) not in ("m3u8", "mpd")
-        and not re.search(
-            r"age.restricted|private|drm|sign in|login|protection", err, re.I
-        )
+        files = direct(url, cfg)
+        if files:
+            return files
+    except Exception as error:
+        if not extraction_error:
+            extraction_error = re.sub(
+                r"https?://\S+", "[link]", str(error)
+            )[:1000]
+
+    message = "No downloadable public media or direct files were found."
+    if re.search(
+        r"403|sign in|login|bot|private|restricted|age.?limit|members.only",
+        extraction_error,
+        re.I,
     ):
-        try:
-            return direct(url, cfg)
-        except Exception:
-            pass
-    message = "No downloadable public streams found."
-    if re.search("403|sign in|login|bot|private|restricted", err, re.I):
-        message = "The site refused public access. Try a permitted public link."
-    elif re.search("timed out|connection|resolve|network|name resolution", err, re.I):
-        message = "Cannot reach the source. Check your connection and retry."
-    elif "broadcast" in err:
+        message = (
+            "The site requires access Venus cannot provide, or refused this "
+            "public request. Private, paid, age-restricted and DRM-protected "
+            "content is not supported."
+        )
+    elif re.search(
+        r"timed out|connection|resolve|network|name resolution|TLS|SSL",
+        extraction_error,
+        re.I,
+    ):
+        message = "Venus could not reach the source. Check the network and retry."
+    elif "broadcast" in extraction_error.lower():
         message = "The broadcast has not started yet."
-    elif "DRM" in err:
+    elif "DRM" in extraction_error:
         message = "Protected media cannot be saved."
+
     raise ValueError(
-        message + "\n" + (err or "Only unsupported formats were returned.")
+        message + ("\nExtractor details: " + extraction_error
+                   if extraction_error else "")
     )

@@ -56,9 +56,9 @@ Additional limits and behavior:
 
 ## Website compatibility
 
-The extractor routing includes YouTube, Facebook, Instagram, TikTok, X/Twitter, Reddit, Vimeo, Dailymotion, Pinterest, SoundCloud, Telegram public links, Internet Archive, Google Drive and Dropbox, alongside direct public media URLs.
+The adapter first uses the installed yt-dlp extractor registry (including its generic extractor) for public media pages, then falls back to direct files and static HTML resources. A curated list of common sites is displayed in the UI, but it is not intended to be an allowlist of all supported extractors.
 
-**This is a list of implemented routing targets, not a certification that every site currently downloads successfully.** Live delivery depends on the site, media host, network, account state, URL expiry, rate limits and extractor support. The project audit records a YouTube sample whose metadata could be read but whose media request received HTTP 403 from the test environment gateway. Site-by-site end-to-end verification remains outstanding.
+**Broad extractor coverage is not a promise that every website works.** Live delivery depends on the site, media host, network, account state, URL expiry, rate limits, JavaScript challenges and extractor support. The project audit records a YouTube sample whose metadata could be read but whose media request received HTTP 403 from the test environment gateway. Site-by-site end-to-end verification remains outstanding.
 
 Authentication-required content, private accounts, DRM, paywalls, encrypted streams and access-control bypass are outside scope. Some HLS/DASH variants and site-specific media representations are unsupported.
 
@@ -85,7 +85,7 @@ The development setup verifies the runtime manifest and can restore missing matc
 
 ## Tests and verification
 
-The committed consolidated test log records **41 tests: 38 passed and 3 errored**. The three errors are GUI tests that could not import PySide6 in the Linux test environment (test_ui, test_widgets and test_gui_launch). This is not a clean all-green test run.
+The historical consolidated test log records **41 tests: 38 passed and 3 errored**. A new GitHub Actions compatibility workflow and focused regression tests are being added on the current repair branch; their result must be checked before merging. The three errors are GUI tests that could not import PySide6 in the Linux test environment (test_ui, test_widgets and test_gui_launch). This is not a clean all-green test run.
 
 The recorded tests cover local HTTP transfers, range handling, stream processing, queue recovery, URL guards, media conversion, database migration and diagnostics. They do not certify every third-party website or Windows behavior.
 
