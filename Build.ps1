@@ -18,7 +18,7 @@ Invoke-Checked $py @('windows\trim.py','portable')
 Invoke-Checked $py @('-m','ziglang','cc','-target','x86_64-windows-gnu','-Os','-s','-Wl,--subsystem,windows','windows\start.c','windows\app.rc','-o','portable\Venus.exe')
 Invoke-Checked $py @('windows\media_runtime.py')
 Copy-Item assets portable -Recurse
-Copy-Item welcome.py,smoke.py,diagnostics.py,storage.py,streams.py,DENO-LICENSE.txt,app.py,adapters.py,manager.py,guard.py,processing.py,ui.py,domains.txt,README.md,GPL-3,LGPL-3 portable
+Copy-Item welcome.py,smoke.py,diagnostics.py,storage.py,streams.py,DENO-LICENSE.txt,app.py,adapters.py,manager.py,guard.py,processing.py,ui.py,domains.txt,README.md,LICENSE,THIRD-PARTY-NOTICES.md,LICENSING-STATUS.md,GPL-2.0,GPL-3,LGPL-3 portable
 Invoke-Checked $py @('windows\audit.py','portable','--create')
 Invoke-Checked '.\portable\runtime\python.exe' @('-I','portable\smoke.py')
 if (Test-Path Venus-Portable.zip) { Move-Item Venus-Portable.zip ('Pinned-runtime-' + [guid]::NewGuid().ToString() + '.zip') }
