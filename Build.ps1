@@ -17,7 +17,29 @@ Invoke-Checked $py @('-m','pip','install','--only-binary=:all:','--target','port
 Invoke-Checked $py @('windows\trim.py','portable')
 Invoke-Checked $py @('-m','ziglang','cc','-target','x86_64-windows-gnu','-Os','-s','-Wl,--subsystem,windows','windows\start.c','windows\app.rc','-o','portable\Venus.exe')
 Invoke-Checked $py @('windows\media_runtime.py')
+
+# Fail closed: the pinned FFmpeg input is a GPL shared build. Do not create
+# redistributable packages until its exact corresponding source and build inputs
+# have been assembled and reviewed in this directory.
+$ffmpegSource = Join-Path $PSScriptRoot 'third_party_sources\ffmpeg'
+$requiredFfmpegSourceFiles = @(
+    'SOURCE-AND-BUILD-MANIFEST.md',
+    'ffmpeg-source.tar.xz',
+    'build-source.tar.gz',
+    'build-config.txt',
+    'COPYING.GPLv2',
+    'COPYING.LGPLv2.1'
+)
+foreach ($required in $requiredFfmpegSourceFiles) {
+    if (-not (Test-Path (Join-Path $ffmpegSource $required) -PathType Leaf)) {
+        throw "Redistribution blocked: missing third_party_sources\ffmpeg\$required. Assemble the complete corresponding source for the exact pinned GPL FFmpeg build before packaging."
+    }
+}
+if (-not (Test-Path (Join-Path $ffmpegSource 'dependency-sources') -PathType Container)) {
+    throw 'Redistribution blocked: include the corresponding source for all enabled FFmpeg external dependencies in third_party_sources\ffmpeg\dependency-sources.'
+}
 Copy-Item assets portable -Recurse
+Copy-Item third_party_sources portable -Recurse
 Copy-Item welcome.py,smoke.py,diagnostics.py,storage.py,streams.py,DENO-LICENSE.txt,app.py,adapters.py,manager.py,guard.py,processing.py,ui.py,domains.txt,README.md,LICENSE,THIRD-PARTY-NOTICES.md,LICENSING-STATUS.md,GPL-2.0,GPL-3,LGPL-3 portable
 Invoke-Checked $py @('windows\audit.py','portable','--create')
 Invoke-Checked '.\portable\runtime\python.exe' @('-I','portable\smoke.py')
