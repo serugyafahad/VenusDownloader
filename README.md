@@ -132,3 +132,10 @@ Qt and Shiboken are dynamically linked and subject to their applicable LGPL term
 - [docs/PROJECT-TIMELINE.md](docs/PROJECT-TIMELINE.md) — stages reconstructed from repository records.
 - [docs/CURRENT-STATUS.md](docs/CURRENT-STATUS.md) — verified, unverified and pending functionality.
 - [docs/previous-stages/](docs/previous-stages/) — preserved historical stage reports and test logs.
+
+
+## Maintainer documentation
+
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Licensing status and third-party notices](LICENSING-STATUS.md)
