@@ -1,14 +1,25 @@
-# Licensing status and third-party notices
+# Licensing status
 
-**Maintainer review required before making a definitive licensing statement.**
+<badge>Original source licence selected</badge>
 
-The GitHub repository metadata currently reports MIT, but the visible root tree does not contain a root `LICENSE` file. The README separately links to `GPL-3` and `LGPL-3` notices and describes Qt/Shiboken obligations; those notices may cover components or dependencies and do not, by themselves, establish the licence for every original Venus source file.
+## Original Venus code
 
-The maintainer should:
-1. Confirm the intended licence for original Venus source, UI, scripts, tests and assets.
-2. Add the matching canonical root `LICENSE` file if MIT is intended, or correct GitHub metadata and documentation if another licence is intended.
-3. Keep GPL/LGPL and Deno notices where required for redistributed components.
-4. Audit bundled runtimes, Qt/Shiboken, FFmpeg, Deno, fonts and icons against their actual redistribution terms.
-5. Ensure installer and portable archives include required notices.
+Original Venus source code and project documentation in this repository are licensed under the MIT License. See [LICENSE](LICENSE). The MIT licence does not relicense third-party libraries or bundled runtime binaries.
 
-Until reconciled, describe the repository's licence status as under review rather than claiming that all contents are MIT-licensed. This is a documentation audit, not legal advice.
+## Third-party runtime
+
+The portable build includes PySide6/Qt libraries, Deno, Python packages, FFmpeg and FFprobe. Their licences remain separate and are recorded in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The LGPLv3 and GPLv2 licence texts are included as [LGPL-3](LGPL-3) and [GPL-2.0](GPL-2.0); the existing [GPL-3](GPL-3) and [DENO-LICENSE.txt](DENO-LICENSE.txt) files are retained.
+
+## Important FFmpeg distribution gate
+
+The build script downloads a **GPL shared** FFmpeg archive, not an LGPL-only build. Its pinned SHA-256 and matching upstream build/revision are recorded in THIRD-PARTY-NOTICES.md.
+
+The repository does not yet contain a verified complete corresponding-source bundle for that exact FFmpeg binary and all enabled external libraries/build inputs. The FFmpeg upstream source revision and BtbN build repository are identified, but that is not the same as independently verifying the full corresponding-source package. **Do not publish or redistribute new Venus portable/installer binaries containing this FFmpeg build until the exact source, build configuration, dependency sources and required notices have been assembled and checked.**
+
+## Qt/PySide6
+
+The packaged runtime uses the LGPLv3 option for PySide6/Qt, subject to its requirements. Retain the LGPL notice and text, provide corresponding source for Qt/PySide6 and modifications, and preserve user replacement/relinking rights in the installed and portable layouts.
+
+## Release gate
+
+The original Venus source licence and GitHub metadata discrepancy are resolved by the root MIT licence. The third-party licence inventory is now explicit, but the FFmpeg corresponding-source package and actual Qt relinking/installer compliance remain release blockers. This is a project record, not legal advice.
