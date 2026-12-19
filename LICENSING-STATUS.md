@@ -8,7 +8,7 @@ Original Venus source code and project documentation in this repository are lice
 
 ## Third-party runtime
 
-The portable build includes PySide6/Qt libraries, Deno, Python packages, FFmpeg and FFprobe. Their licences remain separate and are recorded in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The LGPLv3 and GPLv2 licence texts are included as [LGPL-3](LGPL-3) and [GPL-2.0](GPL-2.0); the existing [GPL-3](GPL-3) and [DENO-LICENSE.txt](DENO-LICENSE.txt) files are retained.
+The portable build includes PySide6/Qt libraries, Deno, Python packages, FFmpeg and FFprobe. Their licences remain separate and are recorded in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The LGPLv3, LGPLv2.1 and GPLv2 licence texts are included as [LGPL-3](LGPL-3), [LGPL-2.1](LGPL-2.1) and [GPL-2.0](GPL-2.0); the existing [GPL-3](GPL-3) and [DENO-LICENSE.txt](DENO-LICENSE.txt) files are retained.
 
 ## Important FFmpeg distribution gate
 
