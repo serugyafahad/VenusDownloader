@@ -28,7 +28,7 @@ The matching upstream release was the 2026-12-13 auto-build, FFmpeg revision `N-
 - FFmpeg source revision: https://github.com/FFmpeg/FFmpeg/tree/ge061d2c014
 - FFmpeg legal/licensing guidance: https://ffmpeg.org/legal.html
 - GPLv2 text: [GPL-2.0](GPL-2.0)
-- LGPLv2.1 text and other notices must also accompany the corresponding upstream build where applicable.
+- LGPLv2.1 text: [LGPL-2.1](LGPL-2.1). Preserve all upstream notices for the exact shared build and its linked libraries.
 
 The archive is marked GPL because it includes GPL-licensed components. The exact enabled external libraries, build configuration, corresponding source package and all notices must be verified against the pinned binary before redistribution. The upstream FFmpeg source revision alone may not be sufficient if the build includes external libraries or patches. The project currently does not include a verified complete corresponding-source bundle for this exact binary. **Do not publish or redistribute a new Venus binary containing this FFmpeg build until that source-and-notice package has been assembled and checked.**
 
