@@ -1,6 +1,6 @@
 # Licensing status
 
-<badge>Original source licence selected</badge>
+**Original-source licence: MIT.**
 
 ## Original Venus code
 
