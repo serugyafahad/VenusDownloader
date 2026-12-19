@@ -121,7 +121,7 @@ Never download or open content unless you have the right to access it. Never run
 
 ## Licensing
 
-Original Venus source and project documentation are licensed under MIT; bundled dependencies and runtime binaries retain their own licences. See [LICENSE](LICENSE), [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), [LGPL-3](LGPL-3), [GPL-2.0](GPL-2.0), [GPL-3](GPL-3) and [DENO-LICENSE.txt](DENO-LICENSE.txt). **The current build script bundles a GPL shared FFmpeg build; do not redistribute new portable/installer binaries until the exact corresponding source and build inputs for that binary have been assembled and verified.**
+Original Venus source and project documentation are licensed under MIT; bundled dependencies and runtime binaries retain their own licences. See [LICENSE](LICENSE), [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), [LGPL-3](LGPL-3), [LGPL-2.1](LGPL-2.1), [GPL-2.0](GPL-2.0), [GPL-3](GPL-3) and [DENO-LICENSE.txt](DENO-LICENSE.txt). **The current build script bundles a GPL shared FFmpeg build; do not redistribute new portable/installer binaries until the exact corresponding source and build inputs for that binary have been assembled and verified.**
 
 ## Components
 
