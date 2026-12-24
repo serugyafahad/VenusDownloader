@@ -17,7 +17,7 @@ The distributed application must retain the LGPL notice and text, provide the ap
 
 ## FFmpeg / FFprobe — GPL shared build
 
-The current `windows/media_runtime.py` pins and downloads the archive named `ffmpeg-master-latest-win64-gpl-shared.zip` from BtbN/FFmpeg-Builds. The pinned SHA-256 is:
+The current `windows/media_runtime.py` pins and downloads the immutable archive `ffmpeg-N-129944-ge061d2c014-win64-gpl-shared.zip` from BtbN/FFmpeg-Builds release `autobuild-2026-12-13-12-49` (rather than the moving `latest` alias). The pinned SHA-256 is:
 
 `8e44918e5253ea7ac87f80be4eb2f1ec3e95e7514bff6174670ebbf5f3022f98`
 
