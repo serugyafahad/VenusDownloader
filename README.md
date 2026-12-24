@@ -6,6 +6,17 @@ Venus is a Windows-first desktop media downloader built with Python, PySide6, yt
 
 **Project status:** preview / development snapshot. This repository is not yet a verified production release. See [Current project status](docs/CURRENT-STATUS.md) and the [project timeline](docs/PROJECT-TIMELINE.md).
 
+## Screenshots
+
+The following images are captured from the current desktop application:
+
+| Welcome | Home workspace |
+|---|---|
+| ![Venus welcome screen](docs/Venus-Welcome.png) | ![Venus home workspace](docs/Venus-Home.png) |
+
+These images document the preview UI; they are not evidence that every download provider or packaging workflow has passed end-to-end testing.
+
+
 ## What is in this repository
 
 - PySide6 desktop application with Venus branding, welcome screen and light/dark theme support.
