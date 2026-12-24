@@ -21,9 +21,14 @@ New-Item -ItemType Directory -Force $ffmpegSource | Out-Null
 Invoke-Checked $py @('windows\media_runtime.py')
 
 # Preserve the exact configure options reported by the pinned FFmpeg executable.
-$ffmpeg = '.\portable\runtime\bin\ffmpeg.exe'
-& $ffmpeg -buildconf 2>&1 | Out-File (Join-Path $ffmpegSource 'build-config.txt') -Append -Encoding utf8
-if ($LASTEXITCODE -ne 0) { throw 'Could not record the pinned FFmpeg build configuration.' }
+$ffmpeg = (Resolve-Path '.\portable\runtime\bin\ffmpeg.exe').Path
+$buildConfigStdout = Join-Path $env:TEMP 'venus-ffmpeg-buildconf.stdout.txt'
+$buildConfigStderr = Join-Path $env:TEMP 'venus-ffmpeg-buildconf.stderr.txt'
+$buildConfigProcess = Start-Process -FilePath $ffmpeg -ArgumentList '-buildconf' -Wait -PassThru -NoNewWindow -RedirectStandardOutput $buildConfigStdout -RedirectStandardError $buildConfigStderr
+if (Test-Path $buildConfigStdout) { Get-Content $buildConfigStdout | Out-File (Join-Path $ffmpegSource 'build-config.txt') -Append -Encoding utf8 }
+if (Test-Path $buildConfigStderr) { Get-Content $buildConfigStderr | Out-File (Join-Path $ffmpegSource 'build-config.txt') -Append -Encoding utf8 }
+Remove-Item $buildConfigStdout,$buildConfigStderr -Force -ErrorAction SilentlyContinue
+if ($buildConfigProcess.ExitCode -ne 0) { throw "Could not record the pinned FFmpeg build configuration (exit code $($buildConfigProcess.ExitCode))." }
 
 # Fail closed: the pinned FFmpeg input is a GPL shared build. Do not create
 # redistributable packages until its exact corresponding source and build inputs
