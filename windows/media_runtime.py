@@ -44,8 +44,8 @@ with tarfile.open(
 with zipfile.ZipFile(
     acquire(
         "shared.zip",
-        "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-12-13-12-49/ffmpeg-N-129944-ge061d2c014-win64-gpl-shared.zip",
-        "8e44918e5253ea7ac87f80be4eb2f1ec3e95e7514bff6174670ebbf5f3022f98",
+        "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-13-12-49/ffmpeg-N-129944-ge061d2c014-win64-gpl-shared.zip",
+        "5b4cb3619e4a1f53cd463dafca302bf82ae0415111dde771f12d3ccc7f4b5791",
     )
 ) as z:
     for k in z.namelist():
