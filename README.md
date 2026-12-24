@@ -21,19 +21,18 @@ Venus is a Windows-first desktop media downloader built with Python, PySide6, yt
 
 The app is designed for public, authorized media. It does not bypass DRM, paywalls, private sessions, login requirements or provider access controls.
 
-## Current Home feed: important limitation
+## Home feed and search: repair-branch behavior
 
-The Home page includes a YouTube discovery panel, but it is **not an infinite feed** in this repository snapshot:
+The repair branch adds a progressive YouTube Home feed:
 
-- It requests up to **12** YouTube search results per refresh.
-- The available category chips are **For you, Music, Sports, Education and Technology**.
-- The category labels map to fixed search phrases in the current source.
-- The search field reruns the YouTube search query from Home; there is no separate paginated Search Results view.
-- Automatic refresh is scheduled at **five-minute** intervals while Home is active and the network is available.
-- A successful refresh rebuilds the current grid; it does not append pages.
-- A failed refresh leaves the existing cards visible and displays an unavailable message.
+- Loads results in **12-item pages** as the user scrolls near the bottom.
+- Appends new cards in place and suppresses duplicate video IDs.
+- Resets the feed when the category or query changes; failed page loads retain already displayed cards.
+- Refreshes the active Home feed every **five minutes**.
+- Stops after a bounded maximum of 1,000 requested results per query. This is not an unlimited feed and does not use YouTube continuation tokens.
+- The search field reruns a YouTube query from Home. There is still no separate paginated Search Results page or guaranteed upload-date ordering.
 
-The current code does **not** implement unlimited Home discovery, infinite scrolling, provider continuation tokens, a dedicated Recently uploaded ordering mode, a one-minute refresh default, or an RSS / YouTube Data API discovery backend. These remain planned work and must not be described as completed. See [Current project status](docs/CURRENT-STATUS.md).
+The five category chips remain **For you, Music, Sports, Education and Technology**, mapped to fixed search phrases. Provider result caps, ranking and availability still apply. The progressive feed is not a guarantee of exhaustive discovery.
 
 ## Download workflow
 
@@ -56,9 +55,9 @@ Additional limits and behavior:
 
 ## Website compatibility
 
-The extractor routing includes YouTube, Facebook, Instagram, TikTok, X/Twitter, Reddit, Vimeo, Dailymotion, Pinterest, SoundCloud, Telegram public links, Internet Archive, Google Drive and Dropbox, alongside direct public media URLs.
+The adapter first uses the installed yt-dlp extractor registry (including its generic extractor) for public media pages, then falls back to direct files and static HTML resources. A curated list of common sites is displayed in the UI, but it is not intended to be an allowlist of all supported extractors.
 
-**This is a list of implemented routing targets, not a certification that every site currently downloads successfully.** Live delivery depends on the site, media host, network, account state, URL expiry, rate limits and extractor support. The project audit records a YouTube sample whose metadata could be read but whose media request received HTTP 403 from the test environment gateway. Site-by-site end-to-end verification remains outstanding.
+**Broad extractor coverage is not a promise that every website works.** Live delivery depends on the site, media host, network, account state, URL expiry, rate limits, JavaScript challenges and extractor support. The project audit records a YouTube sample whose metadata could be read but whose media request received HTTP 403 from the test environment gateway. Site-by-site end-to-end verification remains outstanding.
 
 Authentication-required content, private accounts, DRM, paywalls, encrypted streams and access-control bypass are outside scope. Some HLS/DASH variants and site-specific media representations are unsupported.
 
@@ -82,6 +81,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Run-Dev.ps1
 ```
 
 The development setup verifies the runtime manifest and can restore missing matching runtime files from the existing Venus installation. It does not download or substitute arbitrary binaries. Keep the installed application closed while running the development copy because both use the same per-user data and lock.
+
+## Application updates
+
+The application header includes an **Update** button that checks the official GitHub
+stable-release channel without blocking the interface. If a newer stable release is
+available, Venus opens the official release page or its verified Windows installer
+asset in the browser. The user chooses whether to download and install it.
+
+This first update workflow does not silently replace running application files.
+Close Venus before running a downloaded installer. A missing GitHub release is
+reported as such; it is not presented as an up-to-date result. Extractor updates
+remain separate from full Venus application updates.
 
 ## Tests and verification
 

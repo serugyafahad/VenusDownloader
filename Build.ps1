@@ -40,7 +40,7 @@ if (-not (Test-Path (Join-Path $ffmpegSource 'dependency-sources') -PathType Con
 }
 Copy-Item assets portable -Recurse
 Copy-Item third_party_sources portable -Recurse
-Copy-Item welcome.py,smoke.py,diagnostics.py,storage.py,streams.py,DENO-LICENSE.txt,app.py,adapters.py,manager.py,guard.py,processing.py,ui.py,domains.txt,README.md,LICENSE,THIRD-PARTY-NOTICES.md,LICENSING-STATUS.md,GPL-2.0,GPL-3,LGPL-2.1,LGPL-3 portable
+Copy-Item welcome.py,smoke.py,diagnostics.py,updater.py,storage.py,streams.py,DENO-LICENSE.txt,app.py,adapters.py,manager.py,guard.py,processing.py,ui.py,domains.txt,README.md,LICENSE,THIRD-PARTY-NOTICES.md,LICENSING-STATUS.md,GPL-2.0,GPL-3,LGPL-2.1,LGPL-3 portable
 Invoke-Checked $py @('windows\audit.py','portable','--create')
 Invoke-Checked '.\portable\runtime\python.exe' @('-I','portable\smoke.py')
 if (Test-Path Venus-Portable.zip) { Move-Item Venus-Portable.zip ('Pinned-runtime-' + [guid]::NewGuid().ToString() + '.zip') }

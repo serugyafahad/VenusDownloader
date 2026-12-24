@@ -1,6 +1,24 @@
 # Venus changelog
 
-This changelog reconstructs the documented development sequence from the reports committed under docs/previous-stages/, the current source and the consolidated test log. The repository currently has one import commit, so these entries are **project phases**, not individual Git commit dates.
+This changelog reconstructs the documented development sequence from the reports committed under docs/previous-stages/, the current source and the consolidated test log. The repository history includes the consolidated source publication and subsequent documentation alignment; development work also continues on feature branches. These entries are **project phases**, not individual Git commit dates.
+
+## Update center and compatibility follow-up — feature branch
+
+- Added a persistent **Update** action to the application header, with asynchronous checks against the official stable GitHub release channel.
+- Added version comparison, release-note display, official installer/release-page selection and explicit user confirmation before opening a download.
+- Restricted release and installer links to the exact Venus GitHub repository and rejected path traversal, draft releases and prereleases.
+- Kept the installed version at 0.3.0; no new stable Venus release is published yet. The updater reports this accurately rather than claiming the application is current.
+- Added updater unit tests and included the updater module in portable packaging and uninstall cleanup.
+- Corrected unknown-site routing so ordinary static HTML links are checked before yt-dlp's Generic extractor; known providers still use their provider extractor first.
+- Expanded CI to run application and compatibility tests with headless Qt and media dependencies. Full Windows acceptance remains separate.
+
+## Compatibility repair branch — pending verification
+
+- Added yt-dlp extractor-first routing for public media pages, with direct-file and static-page fallback.
+- Restored yt-dlp's default JavaScript runtime selection when Venus has no explicit bundled Deno path; enabled the official EJS GitHub fallback component.
+- Captured yt-dlp warnings/errors and retained actionable extraction details in failures.
+- Added scroll-triggered 12-result Home feed pages, duplicate suppression and append-in-place rendering.
+- Added focused compatibility regression tests and a GitHub Actions compile/test workflow. CI and Windows end-to-end results must pass before merging or calling the repair complete.
 
 ## Current repository snapshot — Venus 0.3.0
 
