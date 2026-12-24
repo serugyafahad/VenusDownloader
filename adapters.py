@@ -24,15 +24,18 @@ def direct(url, cfg):
     with fetch(url, cfg) as r:
         check(r)
         typ = r.headers.get_content_type()
+        # Windows MIME registries do not consistently identify .mpd as DASH.
+        # Prefer the manifest extension as well as the response MIME type.
+        manifest_ext = ext(urlsplit(r.url).path) in ("mpd", "m3u8")
+        if manifest_ext or typ in (
+            "application/dash+xml",
+            "application/vnd.apple.mpegurl",
+            "application/x-mpegurl",
+            "audio/mpegurl",
+        ):
+            r.close()
+            return media(url, cfg)
         if typ not in ("text/html", "application/xhtml+xml"):
-            if typ in (
-                "application/dash+xml",
-                "application/vnd.apple.mpegurl",
-                "application/x-mpegurl",
-                "audio/mpegurl",
-            ):
-                r.close()
-                return media(url, cfg)
             if typ in (
                 "application/dash+xml",
                 "application/vnd.apple.mpegurl",
