@@ -15,12 +15,13 @@ permissions:
 
 concurrency:
   group: venus-windows-package-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   prepare-ffmpeg-source:
     name: Prepare pinned FFmpeg corresponding source
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Check out exact BtbN build scripts
         uses: actions/checkout@v4
@@ -110,6 +111,7 @@ jobs:
     name: Build and smoke-test Windows x64 package
     needs: prepare-ffmpeg-source
     runs-on: windows-latest
+    timeout-minutes: 45
     steps:
       - name: Check out Venus
         uses: actions/checkout@v4
