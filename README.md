@@ -119,11 +119,15 @@ See [docs/Consolidated-test-results.txt](docs/Consolidated-test-results.txt) for
 
 Never download or open content unless you have the right to access it. Never run an unknown downloaded file.
 
+## Licensing
+
+Original Venus source and project documentation are licensed under MIT; bundled dependencies and runtime binaries retain their own licences. See [LICENSE](LICENSE), [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), [LGPL-3](LGPL-3), [LGPL-2.1](LGPL-2.1), [GPL-2.0](GPL-2.0), [GPL-3](GPL-3) and [DENO-LICENSE.txt](DENO-LICENSE.txt). **The current build script bundles a GPL shared FFmpeg build; do not redistribute new portable/installer binaries until the exact corresponding source and build inputs for that binary have been assembled and verified.**
+
 ## Components
 
 The committed requirements pin the Python application dependencies, including PySide6-Essentials 6.12.1, yt-dlp 2026.12.12, yt-dlp-ejs 0.9.0, Beautiful Soup 4.15.0 and Pillow 13.0.0. The packaged runtime manifest records the bundled files and hashes. The release audit documents CPython 3.13.17, Deno 2.9.9 and the FFmpeg/FFprobe build.
 
-Qt and Shiboken are dynamically linked and subject to their applicable LGPL terms. See [GPL-3](GPL-3), [LGPL-3](LGPL-3), [DENO-LICENSE.txt](DENO-LICENSE.txt) and the upstream source references in the historical release audit.
+Qt and Shiboken are dynamically linked and subject to their applicable LGPL terms. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for component versions, source references and redistribution gates.
 
 ## Project documentation
 
@@ -132,3 +136,10 @@ Qt and Shiboken are dynamically linked and subject to their applicable LGPL term
 - [docs/PROJECT-TIMELINE.md](docs/PROJECT-TIMELINE.md) — stages reconstructed from repository records.
 - [docs/CURRENT-STATUS.md](docs/CURRENT-STATUS.md) — verified, unverified and pending functionality.
 - [docs/previous-stages/](docs/previous-stages/) — preserved historical stage reports and test logs.
+
+
+## Maintainer documentation
+
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Licensing status and third-party notices](LICENSING-STATUS.md)
