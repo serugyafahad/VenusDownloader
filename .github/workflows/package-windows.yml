@@ -53,7 +53,7 @@ jobs:
           out="$GITHUB_WORKSPACE/third_party_sources/ffmpeg"
           mkdir -p "$out"
           tar -cJf "$out/ffmpeg-source.tar.xz" -C ffmpeg-source .
-          tar -czf "$out/build-source.tar.gz" --exclude=.git -C btb-build .
+          tar -czf "$out/build-source.tar.gz" --exclude=.git --exclude=.cache -C btb-build .
           cp ffmpeg-source/COPYING.GPLv2 "$out/COPYING.GPLv2"
           cp ffmpeg-source/COPYING.LGPLv2.1 "$out/COPYING.LGPLv2.1"
           btb_sha="$(git -C btb-build rev-parse HEAD)"
