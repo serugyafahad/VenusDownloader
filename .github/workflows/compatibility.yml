@@ -1,0 +1,73 @@
+name: Venus compatibility checks
+
+on:
+  push:
+    branches:
+      - main
+      - "fix/**"
+      - "feature/**"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python-checks:
+    runs-on: ubuntu-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install system test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libegl1
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile application
+        run: python -m compileall -q .
+      - name: Run application regression tests
+        run: python -m unittest discover -s . -p 'test*.py' -v
+      - name: Run compatibility regression tests
+        run: python -m unittest discover -s tests -v
+
+  live-youtube-smoke:
+    needs: python-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Install Venus dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Test public YouTube extraction
+        run: |
+          python - <<'PY'
+          from adapters import engine
+          from yt_dlp.utils import DownloadError
+
+          sample = "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+          try:
+              with engine({}) as ydl:
+                  info = ydl.extract_info(sample, download=False)
+          except DownloadError as exc:
+              message = str(exc).lower()
+              if "not a bot" in message or "sign in to confirm" in message:
+                  print("::warning::YouTube blocked this GitHub-hosted runner with bot verification. Live provider smoke is inconclusive; deterministic regression tests remain enforced.")
+                  raise SystemExit(0)
+              raise
+          if not info or not info.get("formats"):
+              raise SystemExit("YouTube returned no playable public formats")
+          print(
+              "YouTube extraction passed:",
+              info.get("title", "untitled"),
+              "| formats:",
+              len(info["formats"]),
+          )
+          PY

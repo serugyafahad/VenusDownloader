@@ -39,8 +39,10 @@ def execute(argv):
 def report(cfg, root, network, analysis, download):
     from PySide6.QtCore import qVersion
 
+    from updater import CURRENT_VERSION
+
     lines = [
-        "VENUS   /   0.3.0",
+        f"VENUS   /   {CURRENT_VERSION}",
         "Windows x64 folder distribution"
         if (BASE / "runtime").exists()
         else "Development mode",

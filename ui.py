@@ -22,6 +22,7 @@ from adapters import (
 )
 from processing import FORMATS, convert, digest
 from manager import Manager
+from updater import CURRENT_VERSION, check_for_update
 
 NAV = [
     "Home",
@@ -228,7 +229,10 @@ class Window(QMainWindow):
         self.net = label("", "sub")
         self.backbutton = button("←", self.back)
         self.backbutton.setToolTip("Back • Alt+Left")
-        box(body, self.backbutton, self.heading, None, self.net)
+        self.update_button = button("Update", self.check_updates, "update")
+        self.update_button.setToolTip("Check for Venus application updates")
+        self.update_button.setAccessibleName("Check for Venus updates")
+        box(body, self.backbutton, self.heading, None, self.update_button, self.net)
         self.stack = QStackedWidget()
         body.addWidget(self.stack, 1)
         self.status = label("", "sub")
@@ -267,7 +271,7 @@ class Window(QMainWindow):
         self.preferences(False)
         about = self.pagebox()
         p = panel(about)
-        p.addWidget(label("Venus   /   0.3.0", "title"))
+        p.addWidget(label(f"Venus   /   {CURRENT_VERSION}", "title"))
         p.addWidget(
             label(
                 "Local download manager for authorized public files. No ads, accounts or analytics. Analysis contacts the linked site and may contact its media providers. Pending links are saved locally until completion or cancellation."
@@ -417,73 +421,185 @@ class Window(QMainWindow):
         self.inspect()
         self.stack.widget(0).verticalScrollBar().setValue(0)
 
-    def refresh_feed(self):
-        if self.page != 0 or self.feed_loading:
+    def feed_scroll(self, value):
+        bar = self.stack.widget(0).verticalScrollBar()
+        if (
+            not self.feed_loading
+            and not self.feed_end
+            and bar.maximum() > 0
+            and value >= max(0, bar.maximum() - 600)
+        ):
+            self.refresh_feed(reset=False)
+
+    def refresh_feed(self, reset=True):
+        if self.page != 0:
+            return
+        if self.feed_loading:
+            if reset:
+                self.feed_pending_reset = True
+            return
+        topic = self.feed_category.currentText()
+        queries = {
+            "For you": "popular videos Uganda",
+            "Music": "new music Uganda",
+            "Sports": "football highlights",
+            "Education": "engineering tutorials",
+            "Technology": "technology news",
+        }
+        query = self.feed_query.text().strip()[:120] or queries[topic]
+        query_key = topic + "|" + query
+        if reset:
+            self.feed_page = 0
+            self.feed_seen.clear()
+            self.feed_end = False
+            self.feed_query_key = query_key
+            self.feed_generation += 1
+            while self.feed_grid.count():
+                item = self.feed_grid.takeAt(0)
+                widget = item.widget()
+                if widget:
+                    widget.deleteLater()
+            self.feed_cards = []
+            self.reflow_feed()
+        elif self.feed_end or query_key != self.feed_query_key:
             return
         self.feed_loading = True
         self.feed_due = time.monotonic() + 300
         self.feed_refresh.setEnabled(False)
-        self.feed_status.setText("Refreshing YouTube…")
+        self.feed_status.setText(
+            "Refreshing YouTube…" if reset else "Loading more videos…"
+        )
         cfg = self.c.copy()
-        topic = self.feed_category.currentText()
-        queries = {"For you": "popular videos Uganda", "Music": "new music Uganda",
-                   "Sports": "football highlights", "Education": "engineering tutorials",
-                   "Technology": "technology news"}
-        query = self.feed_query.text().strip()[:120] or queries[topic]
+        page = self.feed_page
+        page_size = self.feed_page_size
+        generation = self.feed_generation
+        if page * page_size >= 1000:
+            self.feed_loading = False
+            self.feed_end = True
+            self.feed_refresh.setEnabled(True)
+            self.feed_status.setText(
+                f"{len(self.feed_seen)} videos · Provider search limit reached"
+            )
+            return
+
         def task():
             from guard import EXPLICIT
             validate("https://www.youtube.com/", cfg)
+            start_index = page * page_size
+            end_index = start_index + page_size
             rows = []
             with engine(cfg) as y:
-                y.params.update(extract_flat=True, playlistend=12, noplaylist=False)
-                result = y.extract_info("ytsearch12:" + query, download=False) or {}
-                for item in result.get("entries") or []:
+                y.params.update(
+                    extract_flat=True,
+                    playliststart=start_index + 1,
+                    playlistend=end_index,
+                    noplaylist=False,
+                )
+                result = y.extract_info(
+                    "ytsearch" + str(end_index) + ":" + query,
+                    download=False,
+                ) or {}
+                entries = result.get("entries") or []
+                for item in entries:
                     if not item:
                         continue
                     vid = str(item.get("id") or "")
                     if not re.fullmatch(r"[A-Za-z0-9_-]{11}", vid):
                         continue
                     title = str(item.get("title") or "Untitled video")
-                    channel = str(item.get("channel") or item.get("uploader") or "YouTube")
-                    if cfg.get("protect", True) and (EXPLICIT.search(title + " " + channel) or item.get("age_limit", 0) and item["age_limit"] >= 18):
+                    channel = str(
+                        item.get("channel") or item.get("uploader") or "YouTube"
+                    )
+                    if cfg.get("protect", True) and (
+                        EXPLICIT.search(title + " " + channel)
+                        or (item.get("age_limit") or 0) >= 18
+                    ):
                         continue
                     rows.append((vid, title, channel, item.get("duration")))
-            return rows
-        def finish(rows):
+            return rows, len(entries)
+
+        def finish(payload):
+            rows, received = payload
             self.feed_loading = False
             self.feed_refresh.setEnabled(True)
-            while self.feed_grid.count():
-                w = self.feed_grid.takeAt(0).widget()
-                if w: w.deleteLater()
-            self.feed_cards = []
-            self.feed_generation += 1
-            generation = self.feed_generation
-            self.feed_status.setText(f"{len(rows)} videos · Updated {time.strftime('%H:%M')} · Refreshes every 5 min")
-            for idx, (vid, title, channel, duration) in enumerate(rows):
+            if generation != self.feed_generation:
+                return
+            added = 0
+            for vid, title, channel, duration in rows:
+                if vid in self.feed_seen:
+                    continue
+                self.feed_seen.add(vid)
+                added += 1
                 url = "https://www.youtube.com/watch?v=" + vid
-                tile = QFrame(); tile.setObjectName("feedCard")
+                tile = QFrame()
+                tile.setObjectName("feedCard")
                 tile.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-                v = QVBoxLayout(tile); v.setContentsMargins(0,0,0,5); v.setSpacing(7)
-                seconds = int(duration) if isinstance(duration, (int,float)) and duration >= 0 else 0
-                stamp = (f"{seconds//3600}:{seconds//60%60:02d}:{seconds%60:02d}" if seconds >= 3600 else f"{seconds//60}:{seconds%60:02d}") if seconds else ""
-                thumb = FeedThumbnail(stamp, lambda url=url: QDesktopServices.openUrl(QUrl(url)))
+                v = QVBoxLayout(tile)
+                v.setContentsMargins(0, 0, 0, 5)
+                v.setSpacing(7)
+                seconds = (
+                    int(duration)
+                    if isinstance(duration, (int, float)) and duration >= 0
+                    else 0
+                )
+                stamp = (
+                    f"{seconds//3600}:{seconds//60%60:02d}:{seconds%60:02d}"
+                    if seconds >= 3600
+                    else f"{seconds//60}:{seconds%60:02d}"
+                ) if seconds else ""
+                thumb = FeedThumbnail(
+                    stamp, lambda url=url: QDesktopServices.openUrl(QUrl(url))
+                )
                 v.addWidget(thumb)
-                row = QHBoxLayout(); row.setSpacing(8); v.addLayout(row)
-                avatar = label(channel[:1].upper(), "feedAvatar"); avatar.setAlignment(Qt.AlignCenter); avatar.setFixedSize(34,34)
-                avatar.setToolTip("Channel initial"); row.addWidget(avatar, 0, Qt.AlignTop)
-                info = QVBoxLayout(); info.setSpacing(3); row.addLayout(info, 1)
-                name = label(title, "feedTitle"); name.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred); name.setMaximumHeight(44); name.setToolTip(title); info.addWidget(name)
-                creator = label(channel, "sub"); creator.setMaximumHeight(20); creator.setToolTip(channel); info.addWidget(creator)
-                dl = button("↓", lambda url=url: self.feed_select(url), "feedAction"); dl.setToolTip("Download video or audio"); dl.setFixedSize(30,30); row.addWidget(dl,0,Qt.AlignTop)
-                more = QPushButton("⋮"); more.setObjectName("feedAction"); more.setFixedSize(28,30); more.setCursor(Qt.PointingHandCursor); more.setToolTip("More actions")
-                more.clicked.connect(lambda checked=False, more=more, url=url: self.feed_menu(more,url)); row.addWidget(more,0,Qt.AlignTop)
+                row = QHBoxLayout()
+                row.setSpacing(8)
+                v.addLayout(row)
+                avatar = label(channel[:1].upper(), "feedAvatar")
+                avatar.setAlignment(Qt.AlignCenter)
+                avatar.setFixedSize(34, 34)
+                avatar.setToolTip("Channel initial")
+                row.addWidget(avatar, 0, Qt.AlignTop)
+                info = QVBoxLayout()
+                info.setSpacing(3)
+                row.addLayout(info, 1)
+                name = label(title, "feedTitle")
+                name.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+                name.setMaximumHeight(44)
+                name.setToolTip(title)
+                info.addWidget(name)
+                creator = label(channel, "sub")
+                creator.setMaximumHeight(20)
+                creator.setToolTip(channel)
+                info.addWidget(creator)
+                dl = button(
+                    "↓", lambda url=url: self.feed_select(url), "feedAction"
+                )
+                dl.setToolTip("Download video or audio")
+                dl.setFixedSize(30, 30)
+                row.addWidget(dl, 0, Qt.AlignTop)
+                more = QPushButton("⋮")
+                more.setObjectName("feedAction")
+                more.setFixedSize(28, 30)
+                more.setCursor(Qt.PointingHandCursor)
+                more.setToolTip("More actions")
+                more.clicked.connect(
+                    lambda checked=False, more=more, url=url:
+                    self.feed_menu(more, url)
+                )
+                row.addWidget(more, 0, Qt.AlignTop)
                 self.feed_cards.append(tile)
-                # Respect preview privacy settings for every feed item.
                 if cfg.get("previews", True):
                     def image_task(vid=vid):
-                        for variant in ("maxresdefault", "hqdefault", "mqdefault"):
+                        for variant in (
+                            "maxresdefault", "hqdefault", "mqdefault"
+                        ):
                             try:
-                                data = preview("https://i.ytimg.com/vi/" + vid + "/" + variant + ".jpg", cfg, (960, 540))
+                                data = preview(
+                                    "https://i.ytimg.com/vi/"
+                                    + vid + "/" + variant + ".jpg",
+                                    cfg,
+                                    (960, 540),
+                                )
                                 if data:
                                     from PIL import Image
                                     with Image.open(io.BytesIO(data)) as im:
@@ -493,17 +609,54 @@ class Window(QMainWindow):
                             except Exception:
                                 continue
                         return None
+
                     def image_done(data, thumb=thumb, generation=generation):
-                        if generation != self.feed_generation or not data: return
-                        pix = QPixmap(); pix.loadFromData(data)
-                        if not pix.isNull(): thumb.set_image(pix)
-                    self.async_call(image_task, image_done, lambda _: None)
-            self.feed_columns = 0
+                        if generation != self.feed_generation or not data:
+                            return
+                        pix = QPixmap()
+                        pix.loadFromData(data)
+                        if not pix.isNull():
+                            thumb.set_image(pix)
+
+                    self.async_call(
+                        image_task, image_done, lambda _: None
+                    )
+            self.feed_page += 1
+            self.feed_end = received < page_size
             self.reflow_feed()
-        def failed(_):
+            if self.feed_end:
+                self.feed_status.setText(
+                    f"{len(self.feed_seen)} videos · End of available results"
+                )
+            else:
+                self.feed_status.setText(
+                    f"{len(self.feed_seen)} videos · Scroll for more · "
+                    "Refreshes every 5 min"
+                )
+            if self.feed_pending_reset:
+                self.feed_pending_reset = False
+                QTimer.singleShot(0, lambda: self.refresh_feed(reset=True))
+                return
+            if received and not added and not self.feed_end:
+                QTimer.singleShot(0, lambda: self.feed_scroll(
+                    self.stack.widget(0).verticalScrollBar().value()
+                ))
+
+        def failed(error):
             self.feed_loading = False
             self.feed_refresh.setEnabled(True)
-            self.feed_status.setText("YouTube feed unavailable. Existing results retained; retry in 5 min or refresh manually.")
+            if generation != self.feed_generation:
+                return
+            detail = str(error).splitlines()[0][:180]
+            self.feed_status.setText(
+                "YouTube feed failed: " + detail
+                + (" · Existing results retained" if self.feed_cards else "")
+            )
+            self.say("YouTube feed failed. " + str(error))
+            if self.feed_pending_reset:
+                self.feed_pending_reset = False
+                QTimer.singleShot(0, lambda: self.refresh_feed(reset=True))
+
         self.async_call(task, finish, failed)
 
     def context(self, pos):
@@ -661,6 +814,62 @@ class Window(QMainWindow):
         if i == 8:
             self.run_report()
 
+    def check_updates(self):
+        self.update_button.setEnabled(False)
+        self.update_button.setText("Checking…")
+        self.say("Checking the official Venus release channel…")
+        self.async_call(
+            lambda: check_for_update(self.c.copy()),
+            self.update_result,
+            self.update_error,
+        )
+
+    def update_error(self, error):
+        self.update_button.setEnabled(True)
+        self.update_button.setText("Update")
+        self.say("Update check failed. " + str(error))
+
+    def update_result(self, result):
+        self.update_button.setEnabled(True)
+        self.update_button.setText("Update")
+        if not result["release_available"]:
+            self.say("No stable Venus release has been published yet.")
+            QMessageBox.information(
+                self,
+                "No release available",
+                "Venus could not find a published stable application release. "
+                "Try again later.",
+            )
+            return
+        if not result["available"]:
+            self.say(f"Venus {CURRENT_VERSION} is up to date.")
+            QMessageBox.information(
+                self,
+                "Venus is up to date",
+                f"You are using Venus {CURRENT_VERSION}. No newer stable release was found.",
+            )
+            return
+
+        message = (
+            f"Venus {result['latest_version']} is available. "
+            f"You are currently using {CURRENT_VERSION}.\n\n"
+            "The official release page will open in your browser. "
+            "Close Venus before running the downloaded installer."
+        )
+        if result["installer_url"]:
+            message += "\n\nThe official Windows installer is available."
+        dialog = QMessageBox(self)
+        dialog.setWindowTitle("Venus update available")
+        dialog.setText(message)
+        dialog.setDetailedText(result["notes"] or "No release notes were provided.")
+        dialog.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
+        dialog.button(QMessageBox.Yes).setText("Open download")
+        dialog.button(QMessageBox.No).setText("Later")
+        if dialog.exec() == QMessageBox.Yes:
+            target = result["installer_url"] or result["release_url"]
+            QDesktopServices.openUrl(QUrl(target))
+            self.say(f"Opened the official Venus {result['latest_version']} release.")
+
     def say(self, s):
         self.message = str(s)
         self.status.setText(self.message.split("\n")[0][:120])
@@ -813,6 +1022,12 @@ class Window(QMainWindow):
         self.feed_loading = False
         self.feed_due = 0
         self.feed_generation = 0
+        self.feed_page = 0
+        self.feed_page_size = 12
+        self.feed_seen = set()
+        self.feed_end = False
+        self.feed_query_key = ""
+        self.feed_pending_reset = False
         self.feed_category = combo(["For you", "Music", "Sports", "Education", "Technology"])
         self.feed_category.hide()
         self.feed_query = line("Search YouTube")
@@ -835,16 +1050,17 @@ class Window(QMainWindow):
         self.home.addStretch()
         self.feed_query.returnPressed.connect(self.search_feed)
         self.stack.widget(0).viewport().installEventFilter(self)
+        self.stack.widget(0).verticalScrollBar().valueChanged.connect(self.feed_scroll)
 
     def choose_topic(self, topic):
         self.feed_query.clear()
         self.feed_category.setCurrentText(topic)
         self.feed_due = 0
-        self.refresh_feed()
+        self.refresh_feed(reset=True)
 
     def search_feed(self):
         self.feed_due = 0
-        self.refresh_feed()
+        self.refresh_feed(reset=True)
 
     def eventFilter(self, obj, event):
         if hasattr(self, "feed_cards") and obj is self.stack.widget(0).viewport() and event.type() == QEvent.Resize:
@@ -1453,6 +1669,8 @@ class Window(QMainWindow):
         QPushButton#brand{{font:bold 19px Arial}} QPushButton#nav:hover{{background:{hover}}}
         QPushButton#media:checked,QPushButton#nav:checked,QPushButton#primary,QProgressBar::chunk{{background:{a.name()};color:{ink};font-weight:bold}}
         QPushButton#primary:hover{{background:{a.lighter(112).name()}}}
+        QPushButton#update{{border:1px solid {a.name()};color:{a.name()};font-weight:bold;padding:5px 12px}}
+        QPushButton#update:hover{{background:{hover}}}
         QPushButton:disabled{{color:{sub};background:{edge}}}
         QLineEdit:focus,QPlainTextEdit:focus{{border:1px solid {a.name()}}}
         QProgressBar{{background:{edge};border:none;border-radius:3px;max-height:5px}}
