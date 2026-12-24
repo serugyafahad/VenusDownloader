@@ -29,12 +29,14 @@ jobs:
           ref: autobuild-2026-12-13-12-49
           path: btb-build
 
-      - name: Check out exact FFmpeg source revision
-        uses: actions/checkout@v4
-        with:
-          repository: FFmpeg/FFmpeg
-          ref: ge061d2c014
-          path: ffmpeg-source
+      - name: Download exact FFmpeg source revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ffmpeg-source
+          curl -fL --retry 3 --retry-delay 2 https://github.com/FFmpeg/FFmpeg/archive/ge061d2c014.tar.gz -o ffmpeg-source.tar.gz
+          tar -xzf ffmpeg-source.tar.gz --strip-components=1 -C ffmpeg-source
+          sha256sum ffmpeg-source.tar.gz > ffmpeg-source.tar.gz.sha256
 
       - name: Download pinned dependency source archives
         shell: bash
@@ -53,11 +55,13 @@ jobs:
           out="$GITHUB_WORKSPACE/third_party_sources/ffmpeg"
           mkdir -p "$out"
           tar -cJf "$out/ffmpeg-source.tar.xz" -C ffmpeg-source .
+          cp ffmpeg-source.tar.gz.sha256 "$out/ffmpeg-source.tar.gz.sha256"
           tar -czf "$out/build-source.tar.gz" --exclude=.git --exclude=.cache -C btb-build .
           cp ffmpeg-source/COPYING.GPLv2 "$out/COPYING.GPLv2"
           cp ffmpeg-source/COPYING.LGPLv2.1 "$out/COPYING.LGPLv2.1"
           btb_sha="$(git -C btb-build rev-parse HEAD)"
-          ffmpeg_sha="$(git -C ffmpeg-source rev-parse HEAD)"
+          ffmpeg_sha="ge061d2c014"
+          ffmpeg_archive_sha="$(cut -d ' ' -f1 ffmpeg-source.tar.gz.sha256)"
           cat > "$out/build-config.txt" <<EOF
           BtbN build repository commit: $btb_sha
           BtbN release tag: autobuild-2026-12-13-12-49
@@ -66,6 +70,7 @@ jobs:
           Target: win64
           Variant: gpl-shared
           Binary archive SHA-256: 8e44918e5253ea7ac87f80be4eb2f1ec3e95e7514bff6174670ebbf5f3022f98
+          FFmpeg source archive SHA-256: $ffmpeg_archive_sha
           Build command: ./build.sh win64 gpl-shared
           Exact configure output is appended by Build.ps1 after validating the binary.
           EOF
@@ -80,6 +85,7 @@ jobs:
           - FFmpeg version: N-129944-ge061d2c014
           - Binary archive: ffmpeg-N-129944-ge061d2c014-win64-gpl-shared.zip
           - Binary archive SHA-256: 8e44918e5253ea7ac87f80be4eb2f1ec3e95e7514bff6174670ebbf5f3022f98
+          - FFmpeg source archive SHA-256: $ffmpeg_archive_sha
           - Target and variant: win64 / gpl-shared
           - Build command: ./build.sh win64 gpl-shared
 
@@ -91,6 +97,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s third_party_sources/ffmpeg/ffmpeg-source.tar.xz
+          test -s third_party_sources/ffmpeg/ffmpeg-source.tar.gz.sha256
           test -s third_party_sources/ffmpeg/build-source.tar.gz
           test -s third_party_sources/ffmpeg/build-config.txt
           test -s third_party_sources/ffmpeg/COPYING.GPLv2
