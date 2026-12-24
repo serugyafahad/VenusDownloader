@@ -18,6 +18,11 @@ Invoke-Checked $py @('windows\trim.py','portable')
 Invoke-Checked $py @('-m','ziglang','cc','-target','x86_64-windows-gnu','-Os','-s','-Wl,--subsystem,windows','windows\start.c','windows\app.rc','-o','portable\Venus.exe')
 Invoke-Checked $py @('windows\media_runtime.py')
 
+# Preserve the exact configure options reported by the pinned FFmpeg executable.
+$ffmpeg = '.\portable\runtime\bin\ffmpeg.exe'
+& $ffmpeg -buildconf 2>&1 | Out-File (Join-Path $ffmpegSource 'build-config.txt') -Append -Encoding utf8
+if ($LASTEXITCODE -ne 0) { throw 'Could not record the pinned FFmpeg build configuration.' }
+
 # Fail closed: the pinned FFmpeg input is a GPL shared build. Do not create
 # redistributable packages until its exact corresponding source and build inputs
 # have been assembled and reviewed in this directory.
@@ -46,7 +51,11 @@ Invoke-Checked '.\portable\runtime\python.exe' @('-I','portable\smoke.py')
 if (Test-Path Venus-Portable.zip) { Move-Item Venus-Portable.zip ('Pinned-runtime-' + [guid]::NewGuid().ToString() + '.zip') }
 Invoke-Checked $py @('windows\portable.py')
 $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
-if (Get-Command makensis.exe -ErrorAction SilentlyContinue) { $nsis='makensis.exe' }
-if (Test-Path $nsis) { Invoke-Checked $nsis @('windows\installer.nsi') }
-elseif ($nsis -eq 'makensis.exe') { Invoke-Checked $nsis @('windows\installer.nsi') }
-else { Write-Warning 'Install NSIS 3 and run makensis.exe windows\installer.nsi for the installer.' }
+if (-not (Test-Path $nsis)) {
+    $command = Get-Command makensis.exe -ErrorAction SilentlyContinue
+    if ($command) { $nsis = $command.Source }
+}
+if (-not (Test-Path $nsis)) {
+    throw 'NSIS 3 is required. Install NSIS, then rerun Build.ps1 to produce Venus-Setup.exe.'
+}
+Invoke-Checked $nsis @('windows\installer.nsi')
