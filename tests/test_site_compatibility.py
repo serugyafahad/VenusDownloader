@@ -40,6 +40,34 @@ class SiteCompatibilityTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "403|refused"):
                 adapters.analyze("https://example.org/watch/123", {})
 
+
+    def test_dash_manifest_extension_overrides_generic_mime_type(self):
+        class Headers:
+            def get_content_type(self):
+                return "application/octet-stream"
+
+        class Response:
+            url = "https://example.org/list.mpd"
+            headers = Headers()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def close(self):
+                pass
+
+        row = {"name": "video.mp4", "kind": "Video"}
+        with (
+            patch.object(adapters, "fetch", return_value=Response()),
+            patch.object(adapters, "check"),
+            patch.object(adapters, "media", return_value=[row]) as extract,
+        ):
+            self.assertEqual(adapters.direct("https://example.org/list.mpd", {}), [row])
+        extract.assert_called_once_with("https://example.org/list.mpd", {})
+
     def test_youtube_short_link_normalizes_to_watch_url(self):
         self.assertEqual(
             adapters.normalize("https://youtu.be/abcdefghijk?t=15"),
