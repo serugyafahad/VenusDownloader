@@ -58,8 +58,6 @@ Section "Uninstall"
  Delete "$INSTDIR\manifest.json"
  Delete "$INSTDIR\GPL-3"
  Delete "$INSTDIR\LGPL-3"
- RMDir /r "$INSTDIR\runtime"
- RMDir /r "$INSTDIR\assets"
- RMDir /r "$INSTDIR\__pycache__"
- RMDir "$INSTDIR"
+ ; Remove the entire app directory, including nested notices and bundled sources.
+ RMDir /r "$INSTDIR"
 SectionEnd
