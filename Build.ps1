@@ -16,6 +16,7 @@ Expand-Archive runtime.zip portable\runtime
 Invoke-Checked $py @('-m','pip','install','--only-binary=:all:','--target','portable\runtime','-r','requirements.txt')
 Invoke-Checked $py @('windows\trim.py','portable')
 Invoke-Checked $py @('-m','ziglang','cc','-target','x86_64-windows-gnu','-Os','-s','-Wl,--subsystem,windows','windows\start.c','windows\app.rc','-o','portable\Venus.exe')
+$ffmpegSource = Join-Path $PSScriptRoot 'third_party_sources\ffmpeg'
 Invoke-Checked $py @('windows\media_runtime.py')
 
 # Preserve the exact configure options reported by the pinned FFmpeg executable.
@@ -26,7 +27,6 @@ if ($LASTEXITCODE -ne 0) { throw 'Could not record the pinned FFmpeg build confi
 # Fail closed: the pinned FFmpeg input is a GPL shared build. Do not create
 # redistributable packages until its exact corresponding source and build inputs
 # have been assembled and reviewed in this directory.
-$ffmpegSource = Join-Path $PSScriptRoot 'third_party_sources\ffmpeg'
 $requiredFfmpegSourceFiles = @(
     'SOURCE-AND-BUILD-MANIFEST.md',
     'ffmpeg-source.tar.xz',
