@@ -41,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           cd btb-build
-          ./download.sh
+          GITHUB_REPOSITORY=btbn/ffmpeg-builds ./download.sh
           ./util/clean_cache.sh
           mkdir -p ../third_party_sources/ffmpeg/dependency-sources
           tar -czf ../third_party_sources/ffmpeg/dependency-sources/dependency-cache.tar.gz .cache/downloads
