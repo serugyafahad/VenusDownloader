@@ -17,6 +17,7 @@ Invoke-Checked $py @('-m','pip','install','--only-binary=:all:','--target','port
 Invoke-Checked $py @('windows\trim.py','portable')
 Invoke-Checked $py @('-m','ziglang','cc','-target','x86_64-windows-gnu','-Os','-s','-Wl,--subsystem,windows','windows\start.c','windows\app.rc','-o','portable\Venus.exe')
 $ffmpegSource = Join-Path $PSScriptRoot 'third_party_sources\ffmpeg'
+New-Item -ItemType Directory -Force $ffmpegSource | Out-Null
 Invoke-Checked $py @('windows\media_runtime.py')
 
 # Preserve the exact configure options reported by the pinned FFmpeg executable.
@@ -33,7 +34,8 @@ $requiredFfmpegSourceFiles = @(
     'build-source.tar.gz',
     'build-config.txt',
     'COPYING.GPLv2',
-    'COPYING.LGPLv2.1'
+    'COPYING.LGPLv2.1',
+    'dependency-sources\dependency-cache.tar.gz'
 )
 foreach ($required in $requiredFfmpegSourceFiles) {
     if (-not (Test-Path (Join-Path $ffmpegSource $required) -PathType Leaf)) {
