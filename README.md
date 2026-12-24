@@ -98,6 +98,8 @@ remain separate from full Venus application updates.
 
 The committed consolidated test log records **41 tests: 38 passed and 3 errored**. The three errors are GUI tests that could not import PySide6 in the Linux test environment (test_ui, test_widgets and test_gui_launch). This is not a clean all-green test run.
 
+That consolidated log is historical. Current CI runs on Windows and Linux; both workflows install FFmpeg for media-dependent regression coverage before reporting results. Check the repository's Actions page for the latest run rather than treating the historical log as the current test result.
+
 The recorded tests cover local HTTP transfers, range handling, stream processing, queue recovery, URL guards, media conversion, database migration and diagnostics. They do not certify every third-party website or Windows behavior.
 
 Not yet verified on a native Windows machine:
